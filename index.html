@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chandler's Journey</title>
+</head>
+<body style="margin:0;background:#000"></body>
+<script>
+(async () => {
+  const parts = ['part-1.txt', 'part-2.txt', 'part-3.txt', 'part-4.txt', 'part-5.txt'];
+  const chunks = [];
+  let total = 0;
+  for (const p of parts) {
+    const buf = new Uint8Array(await (await fetch(p, { cache: 'force-cache' })).arrayBuffer());
+    chunks.push(buf);
+    total += buf.length;
+  }
+  const all = new Uint8Array(total);
+  let off = 0;
+  for (const c of chunks) { all.set(c, off); off += c.length; }
+  const html = new TextDecoder('utf-8').decode(all);
+  document.open();
+  document.write(html);
+  document.close();
+})();
+</script>
+</html>
